@@ -1,0 +1,7 @@
+# The datasource URL is supplied by PostgresInitializer (embedded PostgreSQL).
+spring:
+  datasource:
+    hikari:
+      # Concurrency tests run ~20 threads at once; give each its own connection so they really
+      # race on the row lock instead of queueing for the pool.
+      maximum-pool-size: 30

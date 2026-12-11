@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: mini-wallet-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/miniwallet}
+    username: ${DB_USERNAME:miniwallet}
+    password: ${DB_PASSWORD:miniwallet}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      # A request waiting for a busy wallet's row lock gives up after this long and gets a 409
+      # (safe to retry with the same Idempotency-Key), instead of tying up a connection forever.
+      connection-init-sql: SET lock_timeout = '${DB_LOCK_TIMEOUT:5s}'
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that the entities match it.
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+wallet:
+  daily-debit-limit: ${WALLET_DAILY_DEBIT_LIMIT:200000.00}
+  timezone: ${WALLET_TIMEZONE:Africa/Lagos}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /swagger-ui.html
+  paths-to-match: /api/**
+
+logging:
+  level:
+    com.miniwallet: ${LOG_LEVEL:INFO}
+  # Plain text by default. Set LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs (or logstash) for JSON logs;
+  # docker-compose does. Key-value pairs and the requestId MDC entry become JSON fields.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
